@@ -88,9 +88,10 @@ if [[ $VERSION = "45" ]]; then
   for ui in prefs league-row tournament-row; do
     mv "ui/${ui}_adw.ui" "ui/${ui}.ui"
   done
-  sed -i -e 's/var/export const/g' ./const.js
 else
   rm ui/*_adw.ui
+  # Downgrade const.js from ESM to a legacy GJS script module.
+  sed -i -e 's/^export const /var /' ./const.js
 fi
 
 if command -v glib-compile-schemas &>/dev/null; then

@@ -1,12 +1,12 @@
-var USER_AGENT =
+export const USER_AGENT =
   "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0";
 
-var PREF_UPDATE_FREQ = "update-frequency";
-var PREF_FOLLOWED_ONLY = "followed-only";
-var PREF_COMPACT_MODE = "compact-mode";
-var PREF_POSITION_TOPBAR = "position-in-topbar";
+export const PREF_UPDATE_FREQ = "update-frequency";
+export const PREF_FOLLOWED_ONLY = "followed-only";
+export const PREF_COMPACT_MODE = "compact-mode";
+export const PREF_POSITION_TOPBAR = "position-in-topbar";
 
-var PREF_LEAGUES = {
+export const PREF_LEAGUES = {
   BRA1: "bra1-enabled",
   Bund: "bund-enabled",
   Bund2: "bund2-enabled",
@@ -30,7 +30,7 @@ var PREF_LEAGUES = {
   WNBA: "wnba-enabled",
 };
 
-var DISPLAY_NAME = {
+export const DISPLAY_NAME = {
   BRA1: "Brasileirão Série A",
   Bund: "1. Bundesliga",
   Bund2: "2. Bundesliga",
@@ -54,7 +54,7 @@ var DISPLAY_NAME = {
   WNBA: "WNBA",
 };
 
-var PREF_TOURNAMENTS = {
+export const PREF_TOURNAMENTS = {
   "ATP": "atp-enabled",
   "CONCACAF Gold Cup": "concacafgold-enabled",
   "CONMEBOL Libertadores": "libertadores-enabled",
@@ -70,7 +70,7 @@ var PREF_TOURNAMENTS = {
   "WTA": "wta-enabled",
 };
 
-var SPORTS = {
+export const SPORTS = {
   BRA1: [
     { id: 3458, name: "Athletico-PR", pref: "bra1-cap" },
     { id: 7632, name: "Atlético-MG", pref: "bra1-cam" },
