@@ -64,10 +64,11 @@ compiled schema, since pre-45 shells do not compile it automatically.
 
 #### Leagues
 
-There are 20 supported sports leagues:
+There are 21 supported sports leagues:
 
 	Bundesliga
 	2. Bundesliga
+	Brasileirão Série A
 	English Football League Championship
 	English League One
 	English Premier League

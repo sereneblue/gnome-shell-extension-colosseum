@@ -113,6 +113,10 @@
             <default>false</default>
             <summary>Enable WNBA scoreboard</summary>
         </key>
+        <key name="bra1-enabled" type="b">
+            <default>false</default>
+            <summary>Enable Brasileirão Série A scoreboard</summary>
+        </key>
         <key name="concacafgold-enabled" type="b">
             <default>false</default>
             <summary>Enable CONCACAF Gold Cup scoreboard</summary>
@@ -8513,6 +8517,86 @@
         <key name="wnba-wsh" type="b">
             <default>false</default>
             <summary>Follow WNBA team: Washington Mystics</summary>
+        </key>
+        <key name="bra1-cap" type="b">
+            <default>false</default>
+            <summary>Follow Brasileirão Série A team: Athletico-PR</summary>
+        </key>
+        <key name="bra1-cam" type="b">
+            <default>false</default>
+            <summary>Follow Brasileirão Série A team: Atlético-MG</summary>
+        </key>
+        <key name="bra1-bah" type="b">
+            <default>false</default>
+            <summary>Follow Brasileirão Série A team: Bahia</summary>
+        </key>
+        <key name="bra1-bot" type="b">
+            <default>false</default>
+            <summary>Follow Brasileirão Série A team: Botafogo</summary>
+        </key>
+        <key name="bra1-cha" type="b">
+            <default>false</default>
+            <summary>Follow Brasileirão Série A team: Chapecoense</summary>
+        </key>
+        <key name="bra1-cor" type="b">
+            <default>false</default>
+            <summary>Follow Brasileirão Série A team: Corinthians</summary>
+        </key>
+        <key name="bra1-cfc" type="b">
+            <default>false</default>
+            <summary>Follow Brasileirão Série A team: Coritiba</summary>
+        </key>
+        <key name="bra1-cru" type="b">
+            <default>false</default>
+            <summary>Follow Brasileirão Série A team: Cruzeiro</summary>
+        </key>
+        <key name="bra1-fla" type="b">
+            <default>false</default>
+            <summary>Follow Brasileirão Série A team: Flamengo</summary>
+        </key>
+        <key name="bra1-flu" type="b">
+            <default>false</default>
+            <summary>Follow Brasileirão Série A team: Fluminense</summary>
+        </key>
+        <key name="bra1-gre" type="b">
+            <default>false</default>
+            <summary>Follow Brasileirão Série A team: Grêmio</summary>
+        </key>
+        <key name="bra1-int" type="b">
+            <default>false</default>
+            <summary>Follow Brasileirão Série A team: Internacional</summary>
+        </key>
+        <key name="bra1-mir" type="b">
+            <default>false</default>
+            <summary>Follow Brasileirão Série A team: Mirassol</summary>
+        </key>
+        <key name="bra1-pal" type="b">
+            <default>false</default>
+            <summary>Follow Brasileirão Série A team: Palmeiras</summary>
+        </key>
+        <key name="bra1-bra" type="b">
+            <default>false</default>
+            <summary>Follow Brasileirão Série A team: Red Bull Bragantino</summary>
+        </key>
+        <key name="bra1-remo" type="b">
+            <default>false</default>
+            <summary>Follow Brasileirão Série A team: Remo</summary>
+        </key>
+        <key name="bra1-san" type="b">
+            <default>false</default>
+            <summary>Follow Brasileirão Série A team: Santos</summary>
+        </key>
+        <key name="bra1-sao" type="b">
+            <default>false</default>
+            <summary>Follow Brasileirão Série A team: São Paulo</summary>
+        </key>
+        <key name="bra1-vas" type="b">
+            <default>false</default>
+            <summary>Follow Brasileirão Série A team: Vasco da Gama</summary>
+        </key>
+        <key name="bra1-vit" type="b">
+            <default>false</default>
+            <summary>Follow Brasileirão Série A team: Vitória</summary>
         </key>
     </schema>
 </schemalist>

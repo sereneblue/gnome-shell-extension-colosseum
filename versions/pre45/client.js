@@ -92,6 +92,8 @@ var ColosseumClient = class ColosseumClient {
     this.BASE_TSN_API_URL =
       "https://next-gen.sports.bellmedia.ca/v2/schedule/sports/";
     this.API_URLS = {
+      "ATP": [this.BASE_API_URL + "tennis/atp/scoreboard"],
+      BRA1: [this.BASE_API_URL + "soccer/bra.1/scoreboard"],
       Bund: [this.BASE_API_URL + "soccer/ger.1/scoreboard"],
       Bund2: [this.BASE_API_URL + "soccer/ger.2/scoreboard"],
       "CONCACAF Gold Cup": [
@@ -101,7 +103,6 @@ var ColosseumClient = class ColosseumClient {
       "Copa America": [
         this.BASE_API_URL + "soccer/conmebol.america/scoreboard",
       ],
-      UCL: [this.BASE_API_URL + "soccer/uefa.champions/scoreboard"],
       "English League Championship": [
         this.BASE_API_URL + "soccer/eng.2/scoreboard",
       ],
@@ -128,6 +129,7 @@ var ColosseumClient = class ColosseumClient {
       NFL: [this.BASE_API_URL + "football/nfl/scoreboard"],
       NHL: [this.BASE_API_URL + "hockey/nhl/scoreboard"],
       "Serie A": [this.BASE_API_URL + "soccer/ita.1/scoreboard"],
+      UCL: [this.BASE_API_URL + "soccer/uefa.champions/scoreboard"],
       "UEFA Champions League": [
         this.BASE_API_URL + "soccer/uefa.champions/scoreboard",
         this.BASE_API_URL + "soccer/uefa.champions_qual/scoreboard",
@@ -148,7 +150,6 @@ var ColosseumClient = class ColosseumClient {
         this.BASE_API_URL + "soccer/uefa.wchampions/scoreboard",
       ],
       WNBA: [this.BASE_API_URL + "basketball/wnba/scoreboard"],
-      "ATP": [this.BASE_API_URL + "tennis/atp/scoreboard"],
       "WTA": [this.BASE_API_URL + "tennis/wta/scoreboard"],
     };
     this.TSN_API_URLS = {

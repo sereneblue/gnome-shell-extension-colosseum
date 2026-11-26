@@ -7,9 +7,9 @@ var PREF_COMPACT_MODE = "compact-mode";
 var PREF_POSITION_TOPBAR = "position-in-topbar";
 
 var PREF_LEAGUES = {
+  BRA1: "bra1-enabled",
   Bund: "bund-enabled",
   Bund2: "bund2-enabled",
-  UCL: "ucl-enabled",
   "English League Championship": "elc-enabled",
   "English League One": "l1-enabled",
   EPL: "epl-enabled",
@@ -26,13 +26,14 @@ var PREF_LEAGUES = {
   NHL: "nhl-enabled",
   PWHL: "pwhl-enabled",
   "Serie A": "seriea-enabled",
+  UCL: "ucl-enabled",
   WNBA: "wnba-enabled",
 };
 
 var DISPLAY_NAME = {
+  BRA1: "Brasileirão Série A",
   Bund: "1. Bundesliga",
   Bund2: "2. Bundesliga",
-  UCL: "UEFA Champions League",
   "English League Championship": "English League Championship",
   "English League One": "English League One",
   EPL: "Premier League",
@@ -49,6 +50,7 @@ var DISPLAY_NAME = {
   NHL: "NHL",
   PWHL: "PWHL",
   "Serie A": "Serie A",
+  UCL: "UEFA Champions League",
   WNBA: "WNBA",
 };
 
@@ -67,6 +69,28 @@ var PREF_TOURNAMENTS = {
 };
 
 var SPORTS = {
+  BRA1: [
+    { id: 3458, name: "Athletico-PR", pref: "bra1-cap" },
+    { id: 7632, name: "Atlético-MG", pref: "bra1-cam" },
+    { id: 9967, name: "Bahia", pref: "bra1-bah" },
+    { id: 6086, name: "Botafogo", pref: "bra1-bot" },
+    { id: 9318, name: "Chapecoense", pref: "bra1-cha" },
+    { id: 874, name: "Corinthians", pref: "bra1-cor" },
+    { id: 3456, name: "Coritiba", pref: "bra1-cfc" },
+    { id: 2022, name: "Cruzeiro", pref: "bra1-cru" },
+    { id: 819, name: "Flamengo", pref: "bra1-fla" },
+    { id: 3445, name: "Fluminense", pref: "bra1-flu" },
+    { id: 6273, name: "Grêmio", pref: "bra1-gre" },
+    { id: 1936, name: "Internacional", pref: "bra1-int" },
+    { id: 9169, name: "Mirassol", pref: "bra1-mir" },
+    { id: 2029, name: "Palmeiras", pref: "bra1-pal" },
+    { id: 6079, name: "Red Bull Bragantino", pref: "bra1-bra" },
+    { id: 4936, name: "Remo", pref: "bra1-remo" },
+    { id: 2674, name: "Santos", pref: "bra1-san" },
+    { id: 2026, name: "São Paulo", pref: "bra1-sao" },
+    { id: 3454, name: "Vasco da Gama", pref: "bra1-vas" },
+    { id: 3457, name: "Vitória", pref: "bra1-vit" },
+  ],
   Bund: [
     // { id: 6418, name: "1. FC Heidenheim 1846", pref: "bund-hdh" },
     // { id: 2506, name: "Arminia Bielefeld", pref: "bund-dsc" },
