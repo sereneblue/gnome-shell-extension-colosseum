@@ -51,6 +51,16 @@ const STATUS = {
   FINAL_SCORE_ABANDONED: "51",
 };
 
+const TSN_STATUS = {
+  IN_PROGRESS: 2,
+  PERIOD_OVER: 3,
+  FINAL: 4,
+  POSTPONED: 5,
+  DELAYED: 6,
+  SUSPENDED: 7,
+  CANCELLED: 9,
+};
+
 export default class ColosseumClient {
   constructor(constants, settings, cancellable) {
     this._cancellable = cancellable;
@@ -74,6 +84,8 @@ export default class ColosseumClient {
     );
 
     this.BASE_API_URL = "https://site.api.espn.com/apis/site/v2/sports/";
+    this.BASE_TSN_API_URL =
+      "https://next-gen.sports.bellmedia.ca/v2/schedule/sports/";
     this.API_URLS = {
       Bund: [this.BASE_API_URL + "soccer/ger.1/scoreboard"],
       Bund2: [this.BASE_API_URL + "soccer/ger.2/scoreboard"],
@@ -134,6 +146,9 @@ export default class ColosseumClient {
       "ATP": [this.BASE_API_URL + "tennis/atp/scoreboard"],
       "WTA": [this.BASE_API_URL + "tennis/wta/scoreboard"],
     };
+    this.TSN_API_URLS = {
+      PWHL: this.BASE_TSN_API_URL + "hockey/leagues/pwhl",
+    };
 
     this._CONSTANTS = constants;
     this._leagues = Object.keys(this._CONSTANTS.PREF_LEAGUES);
@@ -143,15 +158,26 @@ export default class ColosseumClient {
     this._decoder = new TextDecoder();
   }
 
-  getLeagueScoreboard(league, date, cacheBuster) {
-    if (!this.API_URLS[league]) {
+  getLeagueScoreboard(league, scoreboardDate, cacheBuster) {
+    if (!this.API_URLS[league] && !this.TSN_API_URLS[league]) {
       warn(`colosseum: no API URL configured for league "${league}"`);
       return Promise.resolve([]);
     }
 
-    let urls = this.API_URLS[league].map(
-      (l) => `${l}?limit=1000&dates=${date}&${cacheBuster}`,
-    );
+    let date = this.getDate(scoreboardDate);
+    let urls;
+    if (this._isPwhl(league)) {
+      let dateISO = this.getDateISO(scoreboardDate);
+      urls = [
+        `${this.TSN_API_URLS[league]}?brand=tsn` +
+          `&grouping=${dateISO}&lang=en&nbDaysOrWeeksToShow=1` +
+          `&_=${cacheBuster}`,
+      ];
+    } else {
+      urls = this.API_URLS[league].map(
+        (l) => `${l}?limit=1000&dates=${date}&${cacheBuster}`,
+      );
+    }
 
     let requests = [];
 
@@ -218,6 +244,7 @@ export default class ColosseumClient {
     }
 
     let events = [];
+    let date = this.getDate(scoreboardDate);
 
     let leagues = this.getEnabledLeagues();
     let tournaments = this.getEnabledTournaments();
@@ -234,35 +261,46 @@ export default class ColosseumClient {
 
       let data = await this.getLeagueScoreboard(
         l.league,
-        this.getDate(scoreboardDate),
+        scoreboardDate,
         scoreboardDate.getTime(),
       );
 
-      for (let j = 0; j < data.length; j++) {
-        let events = data[j] && data[j].events ? data[j].events : [];
+      let scoreboardEvents = this.getScoreboardEvents(
+        l.league,
+        data,
+        scoreboardDate,
+      );
 
-        for (let k = 0; k < events.length; k++) {
-          let e = this.parseEvent(events[k]);
+      for (let k = 0; k < scoreboardEvents.length; k++) {
+        let e = this._isPwhl(l.league)
+          ? this.parsePwhlEvent(scoreboardEvents[k])
+          : this.parseEvent(scoreboardEvents[k]);
 
-          if (!e) {
-            continue;
-          }
+        if (!e) {
+          continue;
+        }
 
-          let isFollowedTeam = [e.home.id, e.away.id].some(
-            (t) => followedTeams.indexOf(t) >= 0,
+        let isFollowedTeam = [e.home.id, e.away.id].some(
+          (t) => followedTeams.indexOf(t) >= 0,
+        );
+
+        if (followOnlyMode) {
+          if (isFollowedTeam) l.games.push(e);
+        } else {
+          l.games.push(e);
+        }
+
+        if (isFollowedTeam && e.live) {
+          let homeName = this._isPwhl(l.league)
+            ? e.home.teamShort || e.home.teamAbbr
+            : e.home.teamAbbr;
+          let awayName = this._isPwhl(l.league)
+            ? e.away.teamShort || e.away.teamAbbr
+            : e.away.teamAbbr;
+
+          l.following.push(
+            `${homeName}  ${e.home.score} - ${e.away.score}  ${awayName} [${e.meta}]`,
           );
-
-          if (followOnlyMode) {
-            if (isFollowedTeam) l.games.push(e);
-          } else {
-            l.games.push(e);
-          }
-
-          if (isFollowedTeam && e.live) {
-            l.following.push(
-              `${e.home.teamAbbr}  ${e.home.score} - ${e.away.score}  ${e.away.teamAbbr} [${e.meta}]`,
-            );
-          }
         }
       }
 
@@ -282,7 +320,7 @@ export default class ColosseumClient {
 
       let data = await this.getLeagueScoreboard(
         l.league,
-        this.getDate(scoreboardDate),
+        scoreboardDate,
         scoreboardDate.getTime(),
       );
 
@@ -294,7 +332,7 @@ export default class ColosseumClient {
             // tennis scoreboards return whole tournaments; flatten to matches
             let matches = this.parseTennisEvent(
               events[k],
-              this.getDate(scoreboardDate),
+              date,
               l.league === "ATP" ? "mens-singles" : "womens-singles",
             );
             for (let m = 0; m < matches.length; m++) {
@@ -323,6 +361,36 @@ export default class ColosseumClient {
   getDate(date) {
     let parts = this.dateFmt.format(date).split("/");
     return parts[2] + parts[0] + parts[1];
+  }
+
+  getDateISO(date) {
+    let parts = this.dateFmt.format(date).split("/");
+    return parts[2] + "-" + parts[0] + "-" + parts[1];
+  }
+
+  getScoreboardEvents(league, data, scoreboardDate) {
+    let events = [];
+
+    for (let i = 0; i < data.length; i++) {
+      if (this._isPwhl(league)) {
+        let dateISO = this.getDateISO(scoreboardDate);
+        // `grouping` is not an exact-date filter: when the requested day has
+        // no games TSN returns the next scheduled date. Match the response key
+        // exactly so future games are not shown on today's scoreboard.
+        let day = data[i] && data[i][dateISO] ? data[i][dateISO] : [];
+
+        for (let j = 0; j < day.length; j++) {
+          if (day[j] && day[j].event) {
+            events.push(day[j]);
+          }
+        }
+      } else {
+        let scoreboardEvents = data[i] && data[i].events ? data[i].events : [];
+        events = events.concat(scoreboardEvents);
+      }
+    }
+
+    return events;
   }
 
   sortGamesByLive(games) {
@@ -450,8 +518,139 @@ export default class ColosseumClient {
     return event;
   }
 
+  _formatTsnDate(dateStr) {
+    if (!dateStr) {
+      return null;
+    }
+
+    if (/Z$|[+-]\d\d:?\d\d$/.test(dateStr)) {
+      return dateStr;
+    }
+
+    return dateStr + "Z";
+  }
+
+  _parsePwhlCompetitor(competitor, isDecided) {
+    let location = competitor.location || "";
+    let name = competitor.name || "";
+    let team = "";
+    let teamShort = "";
+    let teams =
+      this._CONSTANTS && this._CONSTANTS.SPORTS
+        ? this._CONSTANTS.SPORTS.PWHL || []
+        : [];
+
+    for (let i = 0; i < teams.length; i++) {
+      if (String(teams[i].id) === String(competitor.competitorId)) {
+        team = teams[i].name;
+        teamShort = teams[i].short || "";
+        break;
+      }
+    }
+
+    if (!team) {
+      team =
+        location && name && name !== location
+          ? `${location} ${name}`
+          : location || name || "TBD";
+    }
+
+    if (!teamShort) {
+      teamShort = name && name !== location ? name : team;
+    }
+
+    return {
+      id: String(competitor.competitorId),
+      team: team,
+      teamShort: teamShort,
+      teamAbbr: competitor.shortName || "",
+      score: competitor.score == null ? "" : String(competitor.score),
+      isWinner: isDecided && competitor.hasWon === true,
+      isLoser: isDecided && competitor.hasWon === false,
+    };
+  }
+
+  parsePwhlEvent(item) {
+    let evt = item && item.event ? item.event : item;
+
+    if (!evt || !evt.top || !evt.bottom) {
+      return null;
+    }
+
+    let eventId = item && item.event ? item.eventId : null;
+    let link = null;
+    if (evt.seoIdentifier && eventId != null) {
+      link = `https://www.tsn.ca/pwhl/event/${evt.seoIdentifier}/${eventId}/`;
+    }
+
+    let statusId = evt.statusId;
+    let statusText = (evt.status || "").toLowerCase();
+    let isFinal =
+      statusId === TSN_STATUS.FINAL || statusText.indexOf("final") >= 0;
+    let isLive =
+      statusId === TSN_STATUS.IN_PROGRESS ||
+      statusId === TSN_STATUS.PERIOD_OVER;
+    let isPostponed =
+      statusId === TSN_STATUS.POSTPONED ||
+      statusText.indexOf("postponed") >= 0;
+    let isCancelled =
+      statusId === TSN_STATUS.CANCELLED || statusText.indexOf("cancel") >= 0;
+    let isSuspended =
+      statusId === TSN_STATUS.SUSPENDED ||
+      statusText.indexOf("suspend") >= 0;
+    let isDelayed =
+      statusId === TSN_STATUS.DELAYED || statusText.indexOf("delay") >= 0;
+
+    // TSN's top/bottom order is just its listing order; the payload does not
+    // reliably identify home/away. Keep top as the first rendered row.
+    let home = this._parsePwhlCompetitor(evt.top, isFinal);
+    let away = this._parsePwhlCompetitor(evt.bottom, isFinal);
+
+    if (!isFinal && !isLive) {
+      home.score = "";
+      away.score = "";
+    }
+
+    let meta;
+    if (isFinal) {
+      meta = "Final";
+    } else if (isLive) {
+      // TSN puts the period/clock in formattedTime while a game is live.
+      meta = evt.formattedTime || evt.status || "";
+    } else if (isPostponed) {
+      meta = "Post";
+    } else if (isCancelled) {
+      meta = "Canceled";
+    } else if (isSuspended) {
+      meta = "Susp";
+    } else if (isDelayed) {
+      meta = "Delayed";
+    } else if (evt.noTimeSet) {
+      meta = "TBD";
+    } else {
+      meta =
+        this._formatEventTime(this._formatTsnDate(evt.dateGMT)) ||
+        evt.formattedTime ||
+        evt.status ||
+        "";
+    }
+
+    return {
+      live: isLive,
+      link: link,
+      isComplete: isFinal || isPostponed || isCancelled || isSuspended,
+      home: home,
+      away: away,
+      meta: meta,
+    };
+  }
+
   _isTennis(league) {
     return league === "ATP" || league === "WTA";
+  }
+
+  _isPwhl(league) {
+    return league === "PWHL";
   }
 
   // Tennis scoreboards return whole tournaments (an `event` = tournament) with

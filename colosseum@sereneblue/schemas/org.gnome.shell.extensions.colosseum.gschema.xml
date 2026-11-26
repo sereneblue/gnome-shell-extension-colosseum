@@ -101,6 +101,10 @@
             <default>false</default>
             <summary>Enable NHL scoreboard</summary>
         </key>
+        <key name="pwhl-enabled" type="b">
+            <default>false</default>
+            <summary>Enable PWHL scoreboard</summary>
+        </key>
         <key name="seriea-enabled" type="b">
             <default>false</default>
             <summary>Enable Serie A scoreboard</summary>
@@ -8289,6 +8293,54 @@
         <key name="nhl-wpg" type="b">
             <default>false</default>
             <summary>Follow NHL team: Winnipeg Jets</summary>
+        </key>
+        <key name="pwhl-bos" type="b">
+            <default>false</default>
+            <summary>Follow PWHL team: Boston Fleet</summary>
+        </key>
+        <key name="pwhl-det" type="b">
+            <default>false</default>
+            <summary>Follow PWHL team: Detroit Clutch</summary>
+        </key>
+        <key name="pwhl-ham" type="b">
+            <default>false</default>
+            <summary>Follow PWHL team: Hamilton Havoc</summary>
+        </key>
+        <key name="pwhl-veg" type="b">
+            <default>false</default>
+            <summary>Follow PWHL team: Vegas Vanguards</summary>
+        </key>
+        <key name="pwhl-min" type="b">
+            <default>false</default>
+            <summary>Follow PWHL team: Minnesota Frost</summary>
+        </key>
+        <key name="pwhl-mtl" type="b">
+            <default>false</default>
+            <summary>Follow PWHL team: Montreal Victoire</summary>
+        </key>
+        <key name="pwhl-ny" type="b">
+            <default>false</default>
+            <summary>Follow PWHL team: New York Sirens</summary>
+        </key>
+        <key name="pwhl-ott" type="b">
+            <default>false</default>
+            <summary>Follow PWHL team: Ottawa Charge</summary>
+        </key>
+        <key name="pwhl-sj" type="b">
+            <default>false</default>
+            <summary>Follow PWHL team: San Jose Sea Lions</summary>
+        </key>
+        <key name="pwhl-sea" type="b">
+            <default>false</default>
+            <summary>Follow PWHL team: Seattle Torrent</summary>
+        </key>
+        <key name="pwhl-tor" type="b">
+            <default>false</default>
+            <summary>Follow PWHL team: Toronto Sceptres</summary>
+        </key>
+        <key name="pwhl-van" type="b">
+            <default>false</default>
+            <summary>Follow PWHL team: Vancouver Goldeneyes</summary>
         </key>
         <key name="seriea-mil" type="b">
             <default>false</default>

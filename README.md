@@ -64,7 +64,7 @@ compiled schema, since pre-45 shells do not compile it automatically.
 
 #### Leagues
 
-There are 19 supported sports leagues:
+There are 20 supported sports leagues:
 
 	Bundesliga
 	2. Bundesliga
@@ -79,6 +79,7 @@ There are 19 supported sports leagues:
 	National Basketball Association
 	National Football League
 	National Hockey League
+	Professional Women's Hockey League
 	NCAA Football
 	NCAA Men's Basketball
 	NCAA Women's Basketball

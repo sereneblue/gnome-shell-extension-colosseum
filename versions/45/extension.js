@@ -236,7 +236,7 @@ const Colosseum = GObject.registerClass(
             : "";
 
         let homeLabel = new St.Label({
-          text: games[j].home.team,
+          text: games[j].home.teamShort || games[j].home.team,
           style_class: "team" + homeSuffix,
           y_expand: true,
           y_align: Clutter.ActorAlign.CENTER,
@@ -261,7 +261,7 @@ const Colosseum = GObject.registerClass(
         grid.attach(gameMeta, 2, homeRow, 1, 1);
 
         let awayLabel = new St.Label({
-          text: games[j].away.team,
+          text: games[j].away.teamShort || games[j].away.team,
           style_class: "team" + awaySuffix,
           y_expand: true,
           y_align: Clutter.ActorAlign.CENTER,

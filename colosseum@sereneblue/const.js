@@ -24,6 +24,7 @@ var PREF_LEAGUES = {
   NCAAW: "ncaaw-enabled",
   NFL: "nfl-enabled",
   NHL: "nhl-enabled",
+  PWHL: "pwhl-enabled",
   "Serie A": "seriea-enabled",
   WNBA: "wnba-enabled",
 };
@@ -46,6 +47,7 @@ var DISPLAY_NAME = {
   NCAAW: "NCAA Women's Basketball",
   NFL: "NFL",
   NHL: "NHL",
+  PWHL: "PWHL",
   "Serie A": "Serie A",
   WNBA: "WNBA",
 };
@@ -2336,6 +2338,20 @@ var SPORTS = {
     { id: 37, name: "Vegas Golden Knights", pref: "nhl-vgs" },
     { id: 23, name: "Washington Capitals", pref: "nhl-wsh" },
     { id: 28, name: "Winnipeg Jets", pref: "nhl-wpg" },
+  ],
+  PWHL: [
+    { id: 1, name: "Boston Fleet", short: "Fleet", pref: "pwhl-bos" },
+    { id: 10, name: "Detroit Clutch", short: "Clutch", pref: "pwhl-det" },
+    { id: 11, name: "Hamilton Havoc", short: "Havoc", pref: "pwhl-ham" },
+    { id: 12, name: "Vegas Vanguards", short: "Vanguards", pref: "pwhl-veg" },
+    { id: 2, name: "Minnesota Frost", short: "Frost", pref: "pwhl-min" },
+    { id: 3, name: "Montreal Victoire", short: "Victoire", pref: "pwhl-mtl" },
+    { id: 4, name: "New York Sirens", short: "Sirens", pref: "pwhl-ny" },
+    { id: 5, name: "Ottawa Charge", short: "Charge", pref: "pwhl-ott" },
+    { id: 13, name: "San Jose Sea Lions", short: "Sea Lions", pref: "pwhl-sj" },
+    { id: 8, name: "Seattle Torrent", short: "Torrent", pref: "pwhl-sea" },
+    { id: 6, name: "Toronto Sceptres", short: "Sceptres", pref: "pwhl-tor" },
+    { id: 9, name: "Vancouver Goldeneyes", short: "Goldeneyes", pref: "pwhl-van" },
   ],
   "Serie A": [
     { id: 103, name: "AC Milan", pref: "seriea-mil" },
