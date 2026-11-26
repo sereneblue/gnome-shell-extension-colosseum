@@ -90,10 +90,12 @@ There are 21 supported sports leagues:
 
 #### Tournaments
 
-There are 11 supported tournaments:
+There are 13 supported tournaments:
 
 	CONCACAF Gold Cup
+	CONMEBOL Libertadores
 	Copa America
+	Copa do Brasil
 	ATP
 	FA Cup
 	FIFA World Cup

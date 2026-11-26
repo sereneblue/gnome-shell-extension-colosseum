@@ -103,6 +103,12 @@ var ColosseumClient = class ColosseumClient {
       "Copa America": [
         this.BASE_API_URL + "soccer/conmebol.america/scoreboard",
       ],
+      "CONMEBOL Libertadores": [
+        this.BASE_API_URL + "soccer/conmebol.libertadores/scoreboard",
+      ],
+      "Copa do Brasil": [
+        this.BASE_API_URL + "soccer/bra.copa_do_brazil/scoreboard",
+      ],
       "English League Championship": [
         this.BASE_API_URL + "soccer/eng.2/scoreboard",
       ],
@@ -464,6 +470,14 @@ var ColosseumClient = class ColosseumClient {
       return null;
     }
 
+    // Two-legged ties (Copa do Brasil, Libertadores, UCL playoffs) carry a
+    // `leg` marker. Surface it so a first-leg score is not read as the final
+    // result. Kept to `n/of` because `.meta` is width-limited in the top bar.
+    let leg = evt.competitions[0].leg;
+    let totalLegs = evt.competitions[0].series
+      ? evt.competitions[0].series.totalCompetitions
+      : null;
+
     let event = {};
 
     let gameLink = (evt.links || []).filter(
@@ -535,6 +549,12 @@ var ColosseumClient = class ColosseumClient {
       event.home.score = event.isComplete ? home.score : "";
       event.away.score = event.isComplete ? away.score : "";
       event.meta = evt.status.type.shortDetail || "";
+    }
+
+    if (leg && leg.value) {
+      let marker = totalLegs ? `${leg.value}/${totalLegs}` : `leg ${leg.value}`;
+
+      event.meta = event.meta ? `${event.meta} · ${marker}` : marker;
     }
 
     return event;

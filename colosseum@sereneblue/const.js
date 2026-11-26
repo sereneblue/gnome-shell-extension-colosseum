@@ -57,7 +57,9 @@ var DISPLAY_NAME = {
 var PREF_TOURNAMENTS = {
   "ATP": "atp-enabled",
   "CONCACAF Gold Cup": "concacafgold-enabled",
+  "CONMEBOL Libertadores": "libertadores-enabled",
   "Copa America": "conmebol-enabled",
+  "Copa do Brasil": "copadobrasil-enabled",
   "FA Cup": "facup-enabled",
   "FIFA World Cup": "fifawc-enabled",
   "Leagues Cup": "leagues-enabled",

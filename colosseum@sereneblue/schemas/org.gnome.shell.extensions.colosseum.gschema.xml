@@ -125,6 +125,10 @@
             <default>false</default>
             <summary>Enable Copa America scoreboard</summary>
         </key>
+        <key name="copadobrasil-enabled" type="b">
+            <default>false</default>
+            <summary>Enable Copa do Brasil scoreboard</summary>
+        </key>
         <key name="facup-enabled" type="b">
             <default>false</default>
             <summary>Enable FA Cup scoreboard</summary>
@@ -136,6 +140,10 @@
         <key name="leagues-enabled" type="b">
             <default>false</default>
             <summary>Enable Leagues Cup scoreboard</summary>
+        </key>
+        <key name="libertadores-enabled" type="b">
+            <default>false</default>
+            <summary>Enable CONMEBOL Libertadores scoreboard</summary>
         </key>
         <key name="uefaeuroconf-enabled" type="b">
             <default>false</default>
