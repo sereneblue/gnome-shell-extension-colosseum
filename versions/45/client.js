@@ -451,11 +451,14 @@ export default class ColosseumClient {
 
     // Two-legged ties (Copa do Brasil, Libertadores, UCL playoffs) carry a
     // `leg` marker. Surface it so a first-leg score is not read as the final
-    // result. Kept to `n/of` because `.meta` is width-limited in the top bar.
+    // result. Kept to `n/of` because `.meta` is a fixed 90px popup column.
     let leg = evt.competitions[0].leg;
     let totalLegs = evt.competitions[0].series
       ? evt.competitions[0].series.totalCompetitions
       : null;
+
+    // Shootout scores only exist when the tie was decided on penalties.
+    let shootout = home.shootoutScore != null && away.shootoutScore != null;
 
     let event = {};
 
@@ -501,7 +504,14 @@ export default class ColosseumClient {
       evt.status.type.id === STATUS.FINAL_SCORE_AFTER_GOLDEN_GOAL ||
       evt.status.type.id === STATUS.WALKOVER
     ) {
-      event.meta = "Final";
+      // A flat "Final" hid how the tie ended. ESPN's shortDetail already
+      // says `AET` / `FT-Pens` / `Final`, so use it; it omits the shootout
+      // scoreline though, which is the part worth showing.
+      if (shootout) {
+        event.meta = `Pens ${home.shootoutScore}-${away.shootoutScore}`;
+      } else {
+        event.meta = evt.status.type.shortDetail || "Final";
+      }
     } else if (
       evt.status.type.id === STATUS.IN_PROGRESS ||
       evt.status.type.id === STATUS.BEGIN_PERIOD ||
@@ -530,7 +540,9 @@ export default class ColosseumClient {
       event.meta = evt.status.type.shortDetail || "";
     }
 
-    if (leg && leg.value) {
+    // Skipped when a shootout decided it: `Pens 12-11 · 2/2` overflows the
+    // 90px `.meta` column, and the scoreline is the more useful of the two.
+    if (leg && leg.value && !shootout) {
       let marker = totalLegs ? `${leg.value}/${totalLegs}` : `leg ${leg.value}`;
 
       event.meta = event.meta ? `${event.meta} · ${marker}` : marker;
