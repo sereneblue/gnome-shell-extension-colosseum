@@ -284,16 +284,7 @@ var ColosseumClient = class ColosseumClient {
   }
 
   async getScores() {
-    let scoreboardDate = new Date();
-
-    // show previous day's scores until 7:00 UTC
-    let utcHour = scoreboardDate.getUTCHours();
-    if (utcHour < 7) {
-      scoreboardDate.setUTCHours(utcHour - 8);
-    }
-
     let events = [];
-    let date = this.getDate(scoreboardDate);
 
     let leagues = this.getEnabledLeagues();
     let tournaments = this.getEnabledTournaments();
@@ -307,6 +298,7 @@ var ColosseumClient = class ColosseumClient {
       };
 
       let followedTeams = this.getFollowedTeams(leagues[i]);
+      let scoreboardDate = this.getScoreboardDate(l.league);
 
       let data = await this.getLeagueScoreboard(
         l.league,
@@ -398,6 +390,9 @@ var ColosseumClient = class ColosseumClient {
         following: [],
       };
 
+      let scoreboardDate = this.getScoreboardDate(l.league);
+      let date = this.getDate(scoreboardDate);
+
       let data = await this.getLeagueScoreboard(
         l.league,
         scoreboardDate,
@@ -446,6 +441,25 @@ var ColosseumClient = class ColosseumClient {
   getDateISO(date) {
     let parts = this.dateFmt.format(date).split("/");
     return parts[2] + "-" + parts[0] + "-" + parts[1];
+  }
+
+  _usesCurrentUtcDate(league) {
+    return this._CONSTANTS.isF1League(league) || this._isTennis(league);
+  }
+
+  getScoreboardDate(league) {
+    let date = new Date();
+
+    if (this._usesCurrentUtcDate(league)) {
+      return date;
+    }
+
+    // Keep the previous day's slate visible for late North American games.
+    if (date.getUTCHours() < 7) {
+      date.setUTCDate(date.getUTCDate() - 1);
+    }
+
+    return date;
   }
 
   getScoreboardEvents(league, data, scoreboardDate) {
