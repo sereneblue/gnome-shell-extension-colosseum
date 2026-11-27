@@ -260,10 +260,163 @@ const Colosseum = GObject.registerClass({ GTypeName: 'Colosseum'},
             return pos + 2;
        }
 
+        _addF1ToGrid(grid, sessions, offset = 0) {
+            let row = offset;
+            let eventName = sessions.length ? sessions[0].eventName : '';
+            let totalRows = 0;
+
+            if (sessions.length === 1 && sessions[0].next) {
+                totalRows = 2;
+            } else {
+                if (eventName) {
+                    totalRows = totalRows + 1;
+                }
+
+                for (let i = 0; i < sessions.length; i++) {
+                    totalRows = totalRows + 1 + sessions[i].drivers.length;
+
+                    if (i < sessions.length - 1) {
+                        totalRows = totalRows + 1;
+                    }
+                }
+
+                if (sessions.length && sessions[0].link) {
+                    totalRows = totalRows + 1;
+                }
+            }
+
+            for (let i = 0; i < totalRows; i++) {
+                grid.insert_row(offset + i);
+            }
+
+            grid.insert_column(0);
+            grid.insert_column(1);
+            grid.insert_column(2);
+
+            if (sessions.length === 1 && sessions[0].next) {
+                let session = sessions[0];
+
+                let nextLabel = new St.Label({
+                    text: `Next: ${session.eventName}`,
+                    style_class: 'f1-next',
+                    y_expand: true,
+                    y_align: Clutter.ActorAlign.CENTER
+                });
+
+                grid.attach(nextLabel, 0, row, 3, 1);
+                row = row + 1;
+
+                let nextMeta = new St.Label({
+                    text: `${session.session} · ${session.meta}`,
+                    y_expand: true,
+                    y_align: Clutter.ActorAlign.CENTER
+                });
+
+                if (session.link) {
+                    grid.attach(nextMeta, 0, row, 2, 1);
+
+                    let gameLink = new GameLink(session.link);
+                    gameLink.add_style_class_name('f1-next-link');
+                    grid.attach(gameLink, 2, row, 1, 1);
+                } else {
+                    grid.attach(nextMeta, 0, row, 3, 1);
+                }
+
+                return row + 1;
+            }
+
+            if (eventName) {
+
+                let eventLabel = new St.Label({
+                    text: eventName,
+                    style_class: 'f1-event',
+                    x_align: Clutter.ActorAlign.START,
+                    y_expand: true,
+                    y_align: Clutter.ActorAlign.CENTER
+                });
+
+                grid.attach(eventLabel, 0, row, 3, 1);
+                row = row + 1;
+            }
+
+            for (let i = 0; i < sessions.length; i++) {
+                let session = sessions[i];
+
+                let sessionLabel = new St.Label({
+                    text: session.meta
+                        ? `${session.session} · ${session.meta}`
+                        : session.session,
+                    style_class: 'f1-session',
+                    x_align: Clutter.ActorAlign.START,
+                    y_expand: true,
+                    y_align: Clutter.ActorAlign.CENTER
+                });
+
+                grid.attach(sessionLabel, 0, row, 3, 1);
+                row = row + 1;
+
+                for (let j = 0; j < session.drivers.length; j++) {
+                    let driver = session.drivers[j];
+                    let suffix = driver.winner ? '--winner' : '';
+
+                    let position = new St.Label({
+                        text: String(driver.position),
+                        style_class: 'f1-pos',
+                        x_align: Clutter.ActorAlign.END,
+                        y_expand: true,
+                        y_align: Clutter.ActorAlign.CENTER
+                    });
+
+                    let name = new St.Label({
+                        text: driver.name,
+                        style_class: 'f1-driver' + suffix,
+                        x_align: Clutter.ActorAlign.START,
+                        x_expand: true,
+                        y_expand: true,
+                        y_align: Clutter.ActorAlign.CENTER
+                    });
+
+                    let driverRow = new St.BoxLayout({
+                        x_expand: true,
+                        y_expand: true,
+                        y_align: Clutter.ActorAlign.CENTER
+                    });
+
+                    driverRow.add(position);
+                    driverRow.add(name);
+
+                    grid.attach(driverRow, 0, row, 3, 1);
+                    row = row + 1;
+                }
+
+                if (i < sessions.length - 1) {
+
+                    let div = new St.Label({
+                        text: "",
+                        style_class: 'divider',
+                        y_expand: true,
+                        y_align: Clutter.ActorAlign.CENTER
+                    });
+
+                    grid.attach(div, 0, row, 3, 1);
+                    row = row + 1;
+                }
+            }
+
+            if (sessions.length && sessions[0].link) {
+
+                let gameLink = new GameLink(sessions[0].link);
+                grid.attach(gameLink, 0, row, 3, 1);
+                row = row + 1;
+            }
+
+            return row;
+        }
+
         _createMenu() {
             let menus = [];
 
-            const HAS_COMPACT = this._isCompactMode() && this._scores.filter(s => s.games.length === 1).length > 0;
+            const HAS_COMPACT = this._isCompactMode() && this._scores.filter(s => !CONSTANTS.isF1League(s.league) && s.games.length === 1).length > 0;
 
             const compactGrid = new Clutter.GridLayout();
             compactGrid.set_row_homogeneous(false);
@@ -280,7 +433,9 @@ const Colosseum = GObject.registerClass({ GTypeName: 'Colosseum'},
             let offset = 0;
 
             for (let i = 0; i < this._scores.length; i++) {
-                if (HAS_COMPACT && this._scores[i].games.length === 1) {
+                let isF1 = CONSTANTS.isF1League(this._scores[i].league);
+
+                if (!isF1 && HAS_COMPACT && this._scores[i].games.length === 1) {
                     offset = this._addGamesToGrid(compactGrid, this._scores[i].games, offset, this._scores[i].league);
                 } else {
                     let baseMenuItem = new PopupMenu.PopupBaseMenuItem({
@@ -303,9 +458,28 @@ const Colosseum = GObject.registerClass({ GTypeName: 'Colosseum'},
                         layout_manager: grid
                     });
 
-                    this._addGamesToGrid(grid, this._scores[i].games);
+                    if (isF1) {
+                        g.x_align = Clutter.ActorAlign.START;
+                        this._addF1ToGrid(grid, this._scores[i].games);
 
-                    baseMenuItem.add_actor(g);
+                        const scrollView = new St.ScrollView({
+                            width: 295,
+                            hscrollbar_policy: St.PolicyType.NEVER,
+                            vscrollbar_policy: St.PolicyType.AUTOMATIC,
+                            enable_mouse_scrolling: true,
+                            style_class: 'f1-scroll'
+                        });
+                        const box = new St.BoxLayout({
+                            width: 295
+                        });
+
+                        box.add(g);
+                        scrollView.add_actor(box);
+                        baseMenuItem.add_actor(scrollView);
+                    } else {
+                        this._addGamesToGrid(grid, this._scores[i].games);
+                        baseMenuItem.add_actor(g);
+                    }
                     submenu.menu.addMenuItem(baseMenuItem);
                     menus.push(submenu);
                 }

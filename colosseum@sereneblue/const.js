@@ -5,6 +5,7 @@ export const PREF_UPDATE_FREQ = "update-frequency";
 export const PREF_FOLLOWED_ONLY = "followed-only";
 export const PREF_COMPACT_MODE = "compact-mode";
 export const PREF_POSITION_TOPBAR = "position-in-topbar";
+export const isF1League = (league) => league === "F1";
 
 export const PREF_LEAGUES = {
   BRA1: "bra1-enabled",
@@ -13,6 +14,7 @@ export const PREF_LEAGUES = {
   "English League Championship": "elc-enabled",
   "English League One": "l1-enabled",
   EPL: "epl-enabled",
+  F1: "f1-enabled",
   ISR: "isr-enabled",
   LaLiga: "laliga-enabled",
   "Ligue 1": "ligue1-enabled",
@@ -37,6 +39,7 @@ export const DISPLAY_NAME = {
   "English League Championship": "English League Championship",
   "English League One": "English League One",
   EPL: "Premier League",
+  F1: "Formula 1",
   ISR: "Israeli Premier League (ISR)",
   LaLiga: "LaLiga",
   "Ligue 1": "Ligue 1",

@@ -27,10 +27,17 @@ const colosseum = GObject.registerClass(
       this._leagues = builder.get_object("leagues");
       this._tournaments = builder.get_object("tournaments");
       const container = builder.get_object("container");
-      const leagues = Object.keys(CONSTANTS.SPORTS);
+      const leagues = Object.keys(CONSTANTS.PREF_LEAGUES);
       const tournaments = Object.keys(CONSTANTS.PREF_TOURNAMENTS);
 
       for (let i = 0; i < leagues.length; i++) {
+        let teams = CONSTANTS.SPORTS[leagues[i]];
+
+        if (!teams || !teams.length) {
+          this._addLeague(leagues[i]);
+          continue;
+        }
+
         let followed = "followList" + leagues[i].replaceAll(" ", "");
         let notFollowing = "notFollowingList" + leagues[i].replaceAll(" ", "");
         let tabContent =
@@ -53,10 +60,10 @@ const colosseum = GObject.registerClass(
           leagues[i].replaceAll(" ", "").toLowerCase() + "-tab",
         );
 
-        for (let j = 0; j < CONSTANTS.SPORTS[leagues[i]].length; j++) {
+        for (let j = 0; j < teams.length; j++) {
           this._addTeam({
             league: leagues[i],
-            team: CONSTANTS.SPORTS[leagues[i]][j],
+            team: teams[j],
           });
         }
 
@@ -102,11 +109,11 @@ const colosseum = GObject.registerClass(
         this._settings,
         this._toggleTabVisibility.bind(this),
       );
+      let content =
+        this["_" + league.replaceAll(" ", "").toLowerCase() + "-content"];
 
-      if (row.enabled) {
-        this[
-          "_" + league.replaceAll(" ", "").toLowerCase() + "-content"
-        ].set_visible(true);
+      if (row.enabled && content) {
+        content.set_visible(true);
       }
 
       this._leagues.append(row);
@@ -129,9 +136,12 @@ const colosseum = GObject.registerClass(
     }
 
     _toggleTabVisibility(league, wasEnabled) {
-      this[
-        "_" + league.replaceAll(" ", "").toLowerCase() + "-content"
-      ].set_visible(wasEnabled);
+      let content =
+        this["_" + league.replaceAll(" ", "").toLowerCase() + "-content"];
+
+      if (content) {
+        content.set_visible(wasEnabled);
+      }
     }
 
     _moveRow(data, wasEnabled) {

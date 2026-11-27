@@ -66,6 +66,18 @@ const TSN_STATUS = {
   CANCELLED: 9,
 };
 
+const F1_NEXT_WINDOW_MS = 48 * 60 * 60 * 1000;
+
+const F1_SESSION_TYPES = {
+  FP1: { name: "FP1", limit: 5 },
+  FP2: { name: "FP2", limit: 5 },
+  FP3: { name: "FP3", limit: 5 },
+  Qual: { name: "Qualifying", limit: 10 },
+  SS: { name: "Sprint Qualifying", limit: 10 },
+  SR: { name: "Sprint", limit: 10 },
+  Race: { name: "Race", limit: 10 },
+};
+
 var ColosseumClient = class ColosseumClient {
   constructor(constants, settings, cancellable) {
     this._cancellable = cancellable;
@@ -85,6 +97,13 @@ var ColosseumClient = class ColosseumClient {
       {
         hour: "numeric",
         minute: "numeric",
+      },
+    );
+
+    this.dayFmt = new Intl.DateTimeFormat(
+      locale.resolvedOptions().locale,
+      {
+        weekday: "short",
       },
     );
 
@@ -134,6 +153,7 @@ var ColosseumClient = class ColosseumClient {
       ],
       NFL: [this.BASE_API_URL + "football/nfl/scoreboard"],
       NHL: [this.BASE_API_URL + "hockey/nhl/scoreboard"],
+      F1: [this.BASE_API_URL + "racing/f1/scoreboard"],
       "Serie A": [this.BASE_API_URL + "soccer/ita.1/scoreboard"],
       UCL: [this.BASE_API_URL + "soccer/uefa.champions/scoreboard"],
       "UEFA Champions League": [
@@ -178,7 +198,7 @@ var ColosseumClient = class ColosseumClient {
       return Promise.resolve([]);
     }
 
-    let date = this.getDate(scoreboardDate);
+    let date = scoreboardDate ? this.getDate(scoreboardDate) : null;
     let urls;
     if (this._isPwhl(league)) {
       let dateISO = this.getDateISO(scoreboardDate);
@@ -189,7 +209,8 @@ var ColosseumClient = class ColosseumClient {
       ];
     } else {
       urls = this.API_URLS[league].map(
-        (l) => `${l}?limit=1000&dates=${date}&${cacheBuster}`,
+        (l) =>
+          `${l}?limit=1000${date ? `&dates=${date}` : ""}&${cacheBuster}`,
       );
     }
 
@@ -299,40 +320,71 @@ var ColosseumClient = class ColosseumClient {
         scoreboardDate,
       );
 
-      for (let k = 0; k < scoreboardEvents.length; k++) {
-        let e = this._isPwhl(l.league)
-          ? this.parsePwhlEvent(scoreboardEvents[k])
-          : this.parseEvent(scoreboardEvents[k]);
+      if (this._CONSTANTS.isF1League(l.league)) {
+        let sessions = [];
 
-        if (!e) {
-          continue;
-        }
-
-        let isFollowedTeam = [e.home.id, e.away.id].some(
-          (t) => followedTeams.indexOf(t) >= 0,
-        );
-
-        if (followOnlyMode) {
-          if (isFollowedTeam) l.games.push(e);
-        } else {
-          l.games.push(e);
-        }
-
-        if (isFollowedTeam && e.live) {
-          let homeName = this._isPwhl(l.league)
-            ? e.home.teamShort || e.home.teamAbbr
-            : e.home.teamAbbr;
-          let awayName = this._isPwhl(l.league)
-            ? e.away.teamShort || e.away.teamAbbr
-            : e.away.teamAbbr;
-
-          l.following.push(
-            `${homeName}  ${e.home.score} - ${e.away.score}  ${awayName} [${e.meta}]`,
+        for (let k = 0; k < scoreboardEvents.length; k++) {
+          sessions = sessions.concat(
+            this.parseF1Event(scoreboardEvents[k]),
           );
+        }
+
+        if (!sessions.length) {
+          let upcoming = await this.getLeagueScoreboard(
+            l.league,
+            null,
+            scoreboardDate.getTime(),
+          );
+          let next = this.getF1NextSession(l.league, upcoming);
+
+          if (next) {
+            sessions.push(next);
+          }
+        }
+
+        l.games = l.games.concat(sessions);
+      } else {
+        let parsedEvents = [];
+
+        for (let k = 0; k < scoreboardEvents.length; k++) {
+          let e = this._isPwhl(l.league)
+            ? this.parsePwhlEvent(scoreboardEvents[k])
+            : this.parseEvent(scoreboardEvents[k]);
+
+          if (e) {
+            parsedEvents.push(e);
+          }
+        }
+
+        for (let m = 0; m < parsedEvents.length; m++) {
+          let e = parsedEvents[m];
+
+          let isFollowedTeam = [e.home.id, e.away.id].some(
+            (t) => followedTeams.indexOf(t) >= 0,
+          );
+
+          if (followOnlyMode) {
+            if (isFollowedTeam) l.games.push(e);
+          } else {
+            l.games.push(e);
+          }
+
+          if (isFollowedTeam && e.live) {
+            let homeName = this._isPwhl(l.league)
+              ? e.home.teamShort || e.home.teamAbbr
+              : e.home.teamAbbr;
+            let awayName = this._isPwhl(l.league)
+              ? e.away.teamShort || e.away.teamAbbr
+              : e.away.teamAbbr;
+
+            l.following.push(
+              `${homeName}  ${e.home.score} - ${e.away.score}  ${awayName} [${e.meta}]`,
+            );
+          }
         }
       }
 
-      l.games = this.sortGamesByLive(l.games);
+      l.games = this.sortGamesByLive(l.games, l.league);
 
       if (l.games.length) {
         events.push(l);
@@ -376,7 +428,7 @@ var ColosseumClient = class ColosseumClient {
         }
       }
 
-      l.games = this.sortGamesByLive(l.games);
+      l.games = this.sortGamesByLive(l.games, l.league);
 
       if (l.games.length) {
         events.push(l);
@@ -421,7 +473,11 @@ var ColosseumClient = class ColosseumClient {
     return events;
   }
 
-  sortGamesByLive(games) {
+  sortGamesByLive(games, league) {
+    if (this._CONSTANTS.isF1League(league)) {
+      return this.sortF1Sessions(games);
+    }
+
     let live = [];
     let rest = [];
 
@@ -437,6 +493,116 @@ var ColosseumClient = class ColosseumClient {
     return live.concat(rest);
   }
 
+  sortF1Sessions(sessions) {
+    let live = [];
+    let upcoming = [];
+    let complete = [];
+
+    for (let i = 0; i < sessions.length; i++) {
+      if (sessions[i].live) {
+        live.push(sessions[i]);
+      } else if (sessions[i].isComplete) {
+        complete.push(sessions[i]);
+      } else {
+        upcoming.push(sessions[i]);
+      }
+    }
+
+    upcoming.sort((a, b) => new Date(a.date) - new Date(b.date));
+    complete.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+    if (!live.length && !complete.length && upcoming.length) {
+      upcoming[0].next = true;
+      return [upcoming[0]];
+    }
+
+    let visible = live;
+
+    if (complete.length) {
+      visible.push(complete[0]);
+    }
+
+    visible = visible.concat(upcoming.slice(0, 1));
+
+    for (let i = 0; i < visible.length; i++) {
+      let session = visible[i];
+      let limit = this._f1DriverLimit(session);
+
+      if (session.drivers.length > limit) {
+        session.drivers = session.drivers.slice(0, limit);
+      }
+    }
+
+    return visible;
+  }
+
+  _f1DriverLimit(session) {
+    if (session.live) {
+      return session.drivers.length;
+    }
+
+    let type = F1_SESSION_TYPES[session.sessionAbbr];
+    return type ? type.limit : 10;
+  }
+
+  // On non-race days the date-filtered F1 scoreboard is empty. ESPN returns
+  // the next race when the date filter is omitted. Surface it only once the
+  // event's first session is within 48 hours, as a single "Next: ..." entry.
+  getF1NextSession(league, data) {
+    let events = this.getScoreboardEvents(league, data, null);
+    let now = Date.now();
+    let horizon = now + F1_NEXT_WINDOW_MS;
+
+    for (let i = 0; i < events.length; i++) {
+      let sessions = this.parseF1Event(events[i]);
+
+      if (!sessions.length) {
+        continue;
+      }
+
+      let firstStart = Infinity;
+
+      for (let j = 0; j < sessions.length; j++) {
+        let start = sessions[j].date
+          ? new Date(sessions[j].date).getTime()
+          : NaN;
+
+        if (!isNaN(start) && start < firstStart) {
+          firstStart = start;
+        }
+      }
+
+      if (
+        !isFinite(firstStart) ||
+        firstStart <= now ||
+        firstStart > horizon
+      ) {
+        continue;
+      }
+
+      let next = null;
+      let nextStart = Infinity;
+
+      for (let j = 0; j < sessions.length; j++) {
+        let start = sessions[j].date
+          ? new Date(sessions[j].date).getTime()
+          : NaN;
+
+        if (!isNaN(start) && start > now && start < nextStart) {
+          next = sessions[j];
+          nextStart = start;
+        }
+      }
+
+      if (next) {
+        next.next = true;
+        return next;
+      }
+    }
+
+    return null;
+  }
+
   _formatEventTime(dateStr) {
     let date = dateStr ? new Date(dateStr) : null;
 
@@ -445,6 +611,16 @@ var ColosseumClient = class ColosseumClient {
     }
 
     return this.timeFmt.format(date);
+  }
+
+  _formatF1SessionTime(dateStr) {
+    let date = dateStr ? new Date(dateStr) : null;
+
+    if (!date || isNaN(date.getTime())) {
+      return null;
+    }
+
+    return `${this.dayFmt.format(date)} ${this.timeFmt.format(date)}`;
   }
 
   parseEvent(evt) {
@@ -699,6 +875,99 @@ var ColosseumClient = class ColosseumClient {
     };
   }
 
+  _getF1SessionName(abbr) {
+    let type = F1_SESSION_TYPES[abbr];
+    return type ? type.name : abbr || "Session";
+  }
+
+  // Formula 1 returns one event per race weekend, with each session (practice,
+  // qualifying, sprint, race) nested under `competitions[]`. Flatten those into
+  // session-oriented "games" so each session can render as a driver list.
+  parseF1Event(evt) {
+    if (!evt || !evt.competitions) {
+      return [];
+    }
+
+    let link = null;
+    let links = evt.links || [];
+
+    for (let i = 0; i < links.length; i++) {
+      let rel = links[i].rel || [];
+
+      if (rel.indexOf("summary") >= 0) {
+        link = links[i].href;
+        break;
+      }
+    }
+
+    if (!link && links.length) {
+      link = links[0].href;
+    }
+
+    let sessions = [];
+
+    for (let i = 0; i < evt.competitions.length; i++) {
+      let comp = evt.competitions[i];
+      let status = comp.status && comp.status.type ? comp.status.type : {};
+      let isLive = status.state === "in";
+      let isComplete = status.completed === true || status.state === "post";
+      let meta;
+
+      if (isLive) {
+        meta = status.shortDetail || status.detail || "Live";
+      } else if (isComplete) {
+        meta = "Final";
+      } else {
+        meta =
+          comp.timeValid === false
+            ? "TBD"
+            : this._formatF1SessionTime(comp.date) || "TBD";
+      }
+
+      let drivers = [];
+      let competitors = comp.competitors || [];
+
+      for (let j = 0; j < competitors.length; j++) {
+        let c = competitors[j];
+        let athlete = c.athlete || {};
+        drivers.push({
+          id: String(c.id),
+          position: c.order || j + 1,
+          name:
+            athlete.shortName ||
+            athlete.displayName ||
+            athlete.fullName ||
+            "TBD",
+          winner: c.winner === true,
+        });
+      }
+
+      drivers.sort((a, b) => a.position - b.position);
+
+      sessions.push({
+        type: "f1",
+        live: isLive,
+        isComplete: isComplete,
+        link: link,
+        eventName: evt.shortName || evt.name || "Formula 1",
+        circuit:
+          evt.circuit && evt.circuit.fullName ? evt.circuit.fullName : "",
+        session: this._getF1SessionName(
+          comp.type && comp.type.abbreviation,
+        ),
+        sessionAbbr:
+          comp.type && comp.type.abbreviation
+            ? comp.type.abbreviation
+            : "",
+        date: comp.date || evt.date,
+        meta: meta,
+        drivers: drivers,
+      });
+    }
+
+    return sessions;
+  }
+
   _isTennis(league) {
     return league === "ATP" || league === "WTA";
   }
@@ -939,10 +1208,14 @@ var ColosseumClient = class ColosseumClient {
 
   getFollowedTeams(league) {
     let teams = [];
+    let sportTeams =
+      this._CONSTANTS.SPORTS && this._CONSTANTS.SPORTS[league]
+        ? this._CONSTANTS.SPORTS[league]
+        : [];
 
-    for (let i = 0; i < this._CONSTANTS.SPORTS[league].length; i++) {
-      if (this._settings.get_boolean(this._CONSTANTS.SPORTS[league][i].pref)) {
-        teams.push(this._CONSTANTS.SPORTS[league][i].id.toString());
+    for (let i = 0; i < sportTeams.length; i++) {
+      if (this._settings.get_boolean(sportTeams[i].pref)) {
+        teams.push(sportTeams[i].id.toString());
       }
     }
 

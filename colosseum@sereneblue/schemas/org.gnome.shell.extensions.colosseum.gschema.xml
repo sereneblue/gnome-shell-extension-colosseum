@@ -45,6 +45,10 @@
             <default>false</default>
             <summary>Enable EPL scoreboard</summary>
         </key>
+        <key name="f1-enabled" type="b">
+            <default>false</default>
+            <summary>Enable Formula 1 scoreboard</summary>
+        </key>
         <key name="isr-enabled" type="b">
             <default>false</default>
             <summary>Enable Israeli Premier League scoreboard</summary>

@@ -64,7 +64,7 @@ class Preferences {
   }
 
   _bootstrap() {
-    const leagues = Object.keys(CONSTANTS.SPORTS);
+    const leagues = Object.keys(CONSTANTS.PREF_LEAGUES);
     const tournaments = Object.keys(CONSTANTS.PREF_TOURNAMENTS);
 
     for (let i = 0; i < leagues.length; i++) {
@@ -77,6 +77,13 @@ class Preferences {
   }
 
   _addLeague(league) {
+    let teams = CONSTANTS.SPORTS[league];
+
+    if (!teams || !teams.length) {
+      this._leagues.add(new LeagueToggleRow(league, this._settings));
+      return;
+    }
+
     let row = new LeagueRow(
       league,
       this._settings,
@@ -183,10 +190,12 @@ class Preferences {
 
     this._updateSwitch();
 
-    for (let j = 0; j < CONSTANTS.SPORTS[league].length; j++) {
+    let teams = CONSTANTS.SPORTS[league] || [];
+
+    for (let j = 0; j < teams.length; j++) {
       this._addTeam({
         league: league,
-        team: CONSTANTS.SPORTS[league][j],
+        team: teams[j],
       });
     }
 
@@ -303,6 +312,31 @@ const LeagueRow = GObject.registerClass(
 
     _updateStatusLabel() {
       this._statusLabel.label = this.enabled ? "Enabled" : "";
+    }
+  },
+);
+
+const LeagueToggleRow = GObject.registerClass(
+  { GTypeName: "LeagueToggleRow" },
+  class Row extends Adw.ActionRow {
+    _init(league, settings) {
+      super._init();
+
+      this.set_title(CONSTANTS.DISPLAY_NAME[league]);
+
+      let toggle = new Gtk.Switch({
+        valign: Gtk.Align.CENTER,
+      });
+
+      this.add_suffix(toggle);
+      this.set_activatable_widget(toggle);
+
+      settings.bind(
+        CONSTANTS.PREF_LEAGUES[league],
+        toggle,
+        "active",
+        Gio.SettingsBindFlags.DEFAULT,
+      );
     }
   },
 );

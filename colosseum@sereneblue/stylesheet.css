@@ -34,6 +34,37 @@
 	text-align: right;
 }
 
+.scoreboard .f1-event {
+	width: 280px;
+	font-weight: bold;
+}
+
+.scoreboard .f1-session {
+	font-weight: bold;
+}
+
+.scoreboard .f1-pos {
+	width: 24px;
+	margin-right: 6px;
+	text-align: right;
+}
+
+.scoreboard .f1-driver--winner {
+	font-weight: bold;
+}
+
+.f1-scroll {
+	max-height: 400px;
+}
+
+.scoreboard .f1-next {
+	font-weight: bold;
+}
+
+.scoreboard .f1-next-link {
+	margin-left: 12px;
+}
+
 .scoreboard .divider {
 	background-color: rgba(255, 255, 255, 0.1);
 	height: 1px;
